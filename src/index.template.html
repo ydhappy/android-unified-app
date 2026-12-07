@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+<meta name="color-scheme" content="light dark" />
+<meta name="ua-backend" content="static" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#efeee8" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1014" />
+<title>통합 운영 콘솔</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #efeee8;
+    --bg-2: #e8e6dd;
+    --surface: #fbfaf6;
+    --surface-2: #f3f1e9;
+    --ink: #14181c;
+    --ink-2: #39424a;
+    --muted: #6b757e;
+    --line: #d9d6cb;
+    --line-2: #c8c4b7;
+    --accent: #0b7a57;
+    --accent-ink: #f0fff9;
+    --accent-soft: #d8eee5;
+    --amber: #a25f08;
+    --amber-soft: #f6e6ca;
+    --danger: #b0384a;
+    --danger-soft: #f8dfe3;
+    --shadow: 0 1px 0 rgba(20, 24, 28, 0.04), 0 14px 34px rgba(20, 24, 28, 0.07);
+    --radius: 16px;
+    --pad: 16px;
+    --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c1014;
+      --bg-2: #090c0f;
+      --surface: #141a20;
+      --surface-2: #10161b;
+      --ink: #edeae2;
+      --ink-2: #c6ccd2;
+      --muted: #8e9aa5;
+      --line: #253039;
+      --line-2: #31404b;
+      --accent: #4ade9f;
+      --accent-ink: #052018;
+      --accent-soft: #123126;
+      --amber: #edb26a;
+      --amber-soft: #332610;
+      --danger: #f48a9c;
+      --danger-soft: #3a1b22;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    }
+  }
+
+  * { box-sizing: border-box; min-width: 0; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--bg);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(20, 24, 28, 0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(20, 24, 28, 0.028) 1px, transparent 1px);
+    background-size: 28px 28px, 28px 28px;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    }
+  }
+
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  a { color: var(--accent); }
+  h1, h2, h3, p { margin: 0; }
+  svg { display: block; }
+
+  .shell {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "top" "main";
+    max-width: 1180px;
+    margin: 0 auto;
+    min-height: 100dvh;
+  }
+
+  /* ── 상단 ─────────────────────────────────────────── */
+  .top {
+    grid-area: top;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(12px + env(safe-area-inset-top)) var(--pad) 12px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand .mark { width: 34px; height: 34px; color: var(--accent); flex: none; }
+  .brand h1 {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand p {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-family: var(--mono);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-family: var(--mono);
+  }
+  .mode i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .mode.server i { background: var(--accent); box-shadow: 0 0 7px var(--accent); }
+  .mode.local i { background: var(--amber); }
+  .mode.server { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 12px;
+    color: var(--ink-2);
+    flex: none;
+  }
+  .icon-btn:active { background: var(--surface-2); }
+  .icon-btn.spin svg { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── 탭 ───────────────────────────────────────────── */
+  .tabs {
+    grid-area: tabs;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+  }
+
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 6px 2px;
+    position: relative;
+  }
+  .tab svg { width: 21px; height: 21px; }
+  .tab .dot {
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .tab .dot[hidden] { display: none; }
+  .tab.is-active { color: var(--accent); background: var(--accent-soft); }
+  .tab:active { background: var(--surface-2); }
+
+  /* ── 본문 ─────────────────────────────────────────── */
+  main {
+    grid-area: main;
+    padding: 16px var(--pad) calc(86px + env(safe-area-inset-bottom));
+    min-width: 0;
+  }
+
+  .view { display: none; }
+  .view.is-active { display: block; animation: fade 0.18s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 22px 0 10px;
+  }
+  .section-head:first-child { margin-top: 0; }
+  .section-head h2 {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .section-head .sub { color: var(--muted); font-size: 12px; font-weight: 500; margin-top: 2px; }
+  .count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ── 상태 요약 ────────────────────────────────────── */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 12px 11px;
+  }
+  .stat .k { font-size: 11.5px; color: var(--muted); letter-spacing: 0.01em; }
+  .stat .v {
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+  }
+  .stat .v small { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .stat .v.amber { color: var(--amber); }
+  .stat .v.accent { color: var(--accent); }
+
+  /* ── 토폴로지 ─────────────────────────────────────── */
+  .topology {
+    margin-top: 10px;
+    padding: 6px 6px 2px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .topology svg { width: 100%; height: auto; max-height: 290px; }
+  .topology .node-hit { cursor: pointer; }
+  .topology .node-hit:active rect { opacity: 0.8; }
+  .topology text { font-family: var(--sans); }
+
+  /* ── 구독 / 링크 행 ───────────────────────────────── */
+  .rows { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .row-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 13px;
+    background: var(--surface);
+    min-width: 0;
+  }
+  .row-item .label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .row-item code {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s, transform 0.06s;
+  }
+  .btn:active { transform: translateY(1px); background: var(--line); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:active { background: color-mix(in srgb, var(--accent) 85%, black); }
+  .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); background: transparent; }
+  .btn.danger:active { background: var(--danger-soft); }
+  .btn.small { min-height: 40px; padding: 8px 11px; font-size: 12.5px; border-radius: 10px; }
+  .btn.ghost { background: transparent; }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+
+  /* ── 목록 ─────────────────────────────────────────── */
+  .list { display: grid; gap: 10px; }
+
+  .item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px;
+  }
+  .item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .item-title { font-weight: 700; font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; }
+  .item-sub { color: var(--muted); font-size: 11.5px; font-family: var(--mono); margin-top: 2px; overflow-wrap: anywhere; }
+  .selector {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 9px;
+    margin-top: 9px;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  .item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  .chip.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); background: var(--accent-soft); }
+  .chip.warn { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, var(--line)); background: var(--amber-soft); }
+  .chip.bad { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); background: var(--danger-soft); }
+
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* 스위치 */
+  .switch {
+    width: 52px;
+    height: 44px;
+    flex: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    position: relative;
+    border-radius: 999px;
+  }
+  .switch::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 7px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--surface-2);
+    transition: background 0.16s, border-color 0.16s;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 11px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform 0.16s, background 0.16s;
+  }
+  .switch.on::before { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+  .switch.on::after { transform: translateX(22px); background: var(--accent); }
+
+  /* 인라인 삭제 확인 */
+  .confirm {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
+    background: var(--danger-soft);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+
+  /* ── 입력 ─────────────────────────────────────────── */
+  .field { display: grid; gap: 5px; }
+  .field > span { font-size: 12px; color: var(--muted); font-weight: 600; }
+  input, textarea, select {
+    width: 100%;
+    font-size: 16px;
+    padding: 11px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 46px;
+  }
+  textarea { min-height: 96px; resize: vertical; font-family: var(--mono); font-size: 13px; line-height: 1.55; }
+  input:focus, textarea:focus, select:focus {
+    outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 12px;
+    margin-bottom: 10px;
+  }
+  .search svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
+  .search input { border: 0; background: transparent; padding: 12px 0; min-height: 46px; }
+  .search input:focus { outline: none; }
+
+  /* ── 필터 칩 ──────────────────────────────────────── */
+  .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 10px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter {
+    flex: none;
+    min-height: 40px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .filter.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* ── 운영 지시 링크 ───────────────────────────────── */
+  .action-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .action-link + .action-link { margin-top: 8px; }
+  .action-link > span { min-width: 0; }
+  .action-link .t { display: block; font-weight: 700; font-size: 13.5px; }
+  .action-link .d { display: block; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+  .action-link .arrow { color: var(--accent); flex: none; }
+  .action-link:active { background: var(--surface-2); }
+
+  /* ── 로그 ─────────────────────────────────────────── */
+  .log { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .log:last-child { border-bottom: 0; }
+  .log .name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .log .time { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .log .pkg { font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot-status { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot-status.success { background: var(--accent); }
+  .dot-status.failed { background: var(--danger); }
+  .dot-status.disabled, .dot-status.skipped { background: var(--amber); }
+
+  /* ── 코드 블록 ────────────────────────────────────── */
+  pre.code {
+    margin: 0;
+    padding: 12px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.6;
+    overflow: auto;
+    max-height: 260px;
+    white-space: pre;
+    color: var(--ink-2);
+  }
+  .code-wrap { position: relative; }
+  .code-wrap .copy { position: absolute; top: 8px; right: 8px; }
+
+  details.panel { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  details.panel > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 48px;
+  }
+  details.panel > summary::-webkit-details-marker { display: none; }
+  details.panel > summary::after { content: "+"; font-family: var(--mono); color: var(--muted); }
+  details.panel[open] > summary::after { content: "−"; }
+  details.panel .panel-body { padding: 0 12px 12px; display: grid; gap: 10px; }
+
+  /* ── 글 / 파일 ────────────────────────────────────── */
+  .post-body {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-top: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .post-body.open { display: block; -webkit-line-clamp: unset; }
+  .more { border: 0; background: none; color: var(--accent); font-size: 12px; padding: 6px 0; font-weight: 700; }
+  .file-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 9px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    margin-top: 7px;
+    min-width: 0;
+  }
+  .file-row img { width: 40px; height: 40px; object-fit: cover; border-radius: 7px; border: 1px solid var(--line); flex: none; }
+  .file-row .ficon { width: 40px; height: 40px; border-radius: 7px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--muted); flex: none; }
+  .file-row .fmeta { min-width: 0; flex: 1; }
+  .file-row .fname { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-row .fsize { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .file-actions { display: flex; gap: 4px; flex: none; }
+
+  /* ── 빈 상태 ──────────────────────────────────────── */
+  .empty {
+    text-align: center;
+    padding: 30px 16px;
+    color: var(--muted);
+    border: 1px dashed var(--line-2);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 60%, transparent);
+  }
+  .empty svg { width: 34px; height: 34px; margin: 0 auto 8px; color: var(--line-2); }
+  .empty .t { font-weight: 700; color: var(--ink-2); font-size: 13.5px; }
+  .empty .d { font-size: 12px; margin-top: 3px; }
+  .empty .btn { margin-top: 12px; }
+
+  /* ── 시트(모달) ───────────────────────────────────── */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(6, 9, 12, 0.55);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    animation: fade 0.16s ease-out;
+  }
+  .sheet {
+    width: min(560px, 100%);
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px 20px 0 0;
+    padding: 8px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.3);
+    animation: rise 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .sheet .handle { width: 40px; height: 4px; border-radius: 2px; background: var(--line-2); margin: 4px auto 12px; }
+  .sheet h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+  .sheet .lead { color: var(--muted); font-size: 12px; margin-top: 3px; margin-bottom: 14px; }
+  .sheet form { display: grid; gap: 12px; }
+  .sheet .form-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; position: sticky; bottom: 0; background: var(--surface); padding-top: 8px; }
+  @keyframes rise { from { transform: translateY(18px); opacity: 0.6; } }
+  .sheet .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sheet .hint { font-size: 11.5px; color: var(--muted); }
+  .error-text { color: var(--danger); font-size: 12px; min-height: 0; }
+  .error-text:empty { display: none; }
+
+  @media (max-width: 639px) {
+    .btn.small { min-height: 44px; }
+    .filter { min-height: 44px; }
+    .more { min-height: 44px; }
+    .file-actions .btn.small { min-width: 44px; }
+  }
+
+  @media (min-width: 640px) {
+    .sheet-backdrop { align-items: center; }
+    .sheet { border-radius: 20px; padding-bottom: 18px; }
+    .sheet .handle { display: none; }
+  }
+
+  /* ── 토스트 ───────────────────────────────────────── */
+  .toast-root {
+    position: fixed;
+    left: 50%;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 80;
+    display: grid;
+    gap: 8px;
+    width: min(420px, calc(100vw - 24px));
+  }
+  .toast {
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 13px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    animation: rise 0.2s ease-out;
+  }
+  .toast.err { background: var(--danger); color: #fff; }
+
+  /* ── 스켈레톤 ─────────────────────────────────────── */
+  .skeleton { border-radius: 12px; background: linear-gradient(90deg, var(--surface-2), var(--line), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .sk-stat { height: 74px; }
+  .sk-card { height: 120px; margin-top: 10px; }
+
+  .banner {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
+    background: var(--amber-soft);
+    color: var(--ink);
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+  .banner[hidden] { display: none; }
+  .banner svg { width: 17px; height: 17px; flex: none; color: var(--amber); margin-top: 1px; }
+
+
+  /* ── 테트리스 ─────────────────────────────────────── */
+  .tetris-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+  .tetris-board {
+    position: relative;
+    background: #080d11;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 8px;
+    max-width: min(340px, 64vw);
+    margin: 0 auto;
+    width: 100%;
+  }
+  .tetris-board canvas#tetris-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 2;
+    border-radius: 8px;
+    background: #070b0e;
+    image-rendering: pixelated;
+    touch-action: none;
+  }
+  .tetris-top { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .tetris-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tetris-stat { font-family: var(--mono); font-size: 10.5px; color: #8fa2ae; }
+  .tetris-stat b { display: block; font-size: 16px; color: #f2f7f4; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .tetris-next { display: flex; align-items: center; gap: 6px; }
+  .tetris-next canvas { width: 54px; height: 54px; background: #070b0e; border: 1px solid var(--line); border-radius: 8px; }
+  .tetris-overlay {
+    position: absolute;
+    inset: 8px;
+    display: grid;
+    place-content: center;
+    gap: 8px;
+    text-align: center;
+    background: rgba(5, 9, 12, 0.82);
+    border-radius: 8px;
+    color: #fff;
+    padding: 16px;
+  }
+  .tetris-overlay[hidden] { display: none; }
+  .tetris-overlay .t { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .tetris-overlay .d { font-family: var(--mono); font-size: 12px; color: #c6d2dc; }
+  .tetris-overlay .btn { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .pad .btn { min-height: 52px; font-size: 15px; font-weight: 800; }
+  .pad .wide { grid-column: span 3; min-height: 46px; }
+  .pad .btn svg { width: 20px; height: 20px; }
+
+  .ai-box { display: grid; gap: 9px; }
+  .ai-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ai-row .label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .range { width: 100%; accent-color: var(--accent); min-height: 44px; }
+  .ai-log { display: grid; gap: 3px; max-height: 168px; overflow-y: auto; font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .ai-log:empty::before { content: "AI 로그가 여기에 표시됩니다"; color: var(--faint); }
+  .ai-log .cmd { color: var(--accent); }
+  .ai-log .row { display: flex; justify-content: space-between; gap: 8px; }
+
+  .rank { display: grid; gap: 2px; }
+  .rank-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .rank-row:last-child { border-bottom: 0; }
+  .rank-row .n { font-family: var(--mono); color: var(--muted); }
+  .rank-row .s { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  @media (min-width: 900px) {
+    .tetris-grid { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); }
+    .tetris-board { margin: 0; max-width: min(340px, 34vh); }
+  }
+
+  /* ── 데스크톱 ─────────────────────────────────────── */
+  @media (min-width: 900px) {
+    :root { --pad: 26px; }
+    .shell {
+      grid-template-columns: 228px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "top main" "tabs main";
+      column-gap: 28px;
+      padding: 0 24px;
+    }
+    .top {
+      position: static;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 26px 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      backdrop-filter: none;
+    }
+    .brand .mark { width: 40px; height: 40px; }
+    .brand h1 { font-size: 20px; }
+    .brand p { font-size: 11px; }
+    .top-right { width: 100%; margin-top: 16px; justify-content: space-between; }
+    .tabs {
+      position: static;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 14px 0 0;
+      background: transparent;
+      border: 0;
+      backdrop-filter: none;
+      align-self: start;
+    }
+    .tab {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 10px;
+      min-height: 46px;
+      padding: 9px 11px;
+      font-size: 13px;
+      border-radius: 11px;
+      width: 100%;
+    }
+    .tab svg { width: 19px; height: 19px; }
+    .tab .dot { position: static; margin-left: auto; }
+    .tab.is-active { background: var(--surface); border: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--accent); }
+    main { padding: 24px 0 60px; }
+    .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .stat { padding: 15px 16px; }
+    .stat .v { font-size: 28px; }
+    .grid-ops { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 12px; align-items: start; margin-top: 22px; }
+    .toast-root { bottom: 24px; }
+  }
+
+  @media (min-width: 1100px) {
+    .shell { grid-template-columns: 250px minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3.5 6.5 13.5v21L24 44.5l17.5-10v-21L24 3.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M24 13v22M12.5 19.5 24 26l11.5-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="3.4" fill="currentColor"/>
+      </svg>
+      <div>
+        <h1>통합 운영 콘솔</h1>
+        <p>GKD · v2rayNG · TERMUX</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="mode" id="mode-badge" role="status"><i></i><span>연결 확인 중</span></span>
+      <button class="icon-btn" id="refresh-btn" type="button" aria-label="새로고침" title="새로고침">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="banner" id="banner" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.6 17.2A1.5 1.5 0 0 0 3.9 19.5h16.2a1.5 1.5 0 0 0 1.3-2.3L13.7 3.9a1.5 1.5 0 0 0-2.6 0Z"/></svg>
+      <span id="banner-text">브라우저 저장소로 동작 중입니다.</span>
+    </div>
+
+    <!-- ── 운영 ─────────────────────────────────────── -->
+    <section class="view is-active" data-view="ops" aria-label="전체 운영">
+      <div class="summary" id="summary">
+        <div class="stat skeleton sk-stat"></div>
+        <div class="stat skeleton sk-stat"></div>
+        <div class="stat skeleton sk-stat"></div>
+      </div>
+
+      <div class="topology" id="topology" aria-label="모듈 연결 상태"></div>
+
+      <div class="grid-ops">
+        <div>
+          <div class="section-head">
+            <div>
+              <h2>구독 엔드포인트</h2>
+              <div class="sub">GKD·v2rayNG 에 그대로 붙여넣기</div>
+            </div>
+          </div>
+          <div class="rows" id="subscriptions"></div>
+
+          <article class="card" style="margin-top:12px" aria-label="보안 상태">
+            <div class="card-head">
+              <h2>보안 · 요청 한도</h2>
+              <span class="hint" id="security-sub">확인 중</span>
+            </div>
+            <div id="security-body" style="display:grid; gap:6px; font-size:12.5px"></div>
+          </article>
+
+          <div class="section-head">
+            <div>
+              <h2>예잉에게 바로 지시</h2>
+              <div class="sub">누르면 요청 문구가 채팅으로 전달됩니다</div>
+            </div>
+          </div>
+          <div id="prompt-actions"></div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <div>
+              <h2>최근 실행 로그</h2>
+              <div class="sub">기기가 보고한 규칙 실행</div>
+            </div>
+            <button class="btn small ghost" type="button" data-goto="gkd">자동화</button>
+          </div>
+          <div class="card" id="recent-logs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 자동화 ───────────────────────────────────── -->
+    <section class="view" data-view="gkd" aria-label="GKD 자동화">
+      <div class="section-head">
+        <div>
+          <h2>GKD 접근성 규칙</h2>
+          <div class="sub">켜진 규칙만 구독 JSON 에 들어갑니다</div>
+        </div>
+        <button class="btn primary small" type="button" data-action="new-rule">+ 규칙</button>
+      </div>
+
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="rule-search" placeholder="이름 · 패키지 · 그룹 검색" autocomplete="off" aria-label="규칙 검색" />
+      </label>
+
+      <div class="list" id="rules-list"></div>
+
+      <div class="section-head">
+        <div>
+          <h2>구독 JSON</h2>
+          <div class="sub">GKD 에 추가할 수 있는 형식</div>
+        </div>
+        <button class="btn small ghost" type="button" data-action="copy-rules-json">복사</button>
+      </div>
+      <div class="code-wrap">
+        <pre class="code" id="rules-json"></pre>
+      </div>
+    </section>
+
+    <!-- ── 프록시 ───────────────────────────────────── -->
+    <section class="view" data-view="proxy" aria-label="v2rayNG 프록시">
+      <div class="section-head">
+        <div>
+          <h2>v2rayNG 프로필</h2>
+          <div class="sub">활성 노드만 Base64 구독으로 묶입니다</div>
+        </div>
+        <button class="btn primary small" type="button" data-action="new-proxy">+ 프로필</button>
+      </div>
+
+      <div class="list" id="proxy-list"></div>
+
+      <div class="section-head">
+        <div>
+          <h2>Base64 구독</h2>
+          <div class="sub" id="proxy-sub-meta">활성 0개</div>
+        </div>
+        <div class="actions">
+          <button class="btn small ghost" type="button" data-action="copy-proxy-b64">Base64 복사</button>
+          <button class="btn small ghost" type="button" data-action="copy-proxy-raw">원문 복사</button>
+        </div>
+      </div>
+      <pre class="code" id="proxy-sub"></pre>
+    </section>
+
+    <!-- ── 런타임 ───────────────────────────────────── -->
+    <section class="view" data-view="runtime" aria-label="Termux 런타임">
+      <div class="section-head">
+        <div>
+          <h2>Termux 태스크</h2>
+          <div class="sub">원격 큐에 넣고 실행 상태를 관리</div>
+        </div>
+        <button class="btn primary small" type="button" data-action="new-task">+ 태스크</button>
+      </div>
+
+      <div class="filters" id="task-filters" role="group" aria-label="태스크 상태 필터">
+        <button class="filter on" type="button" data-filter="all">전체</button>
+        <button class="filter" type="button" data-filter="queued">대기</button>
+        <button class="filter" type="button" data-filter="running">실행 중</button>
+        <button class="filter" type="button" data-filter="done">완료</button>
+      </div>
+
+      <div class="list" id="task-list"></div>
+
+      <div class="section-head">
+        <div>
+          <h2>에이전트 부트스트랩</h2>
+          <div class="sub">Termux 에서 한 번 실행하면 큐를 계속 가져옵니다</div>
+        </div>
+        <button class="btn small ghost" type="button" data-action="copy-bootstrap">복사</button>
+      </div>
+      <pre class="code" id="bootstrap-code"></pre>
+    </section>
+
+    <!-- ── 노트 · 파일 ─────────────────────────────── -->
+    <section class="view" data-view="notes" aria-label="노트와 파일">
+      <div class="section-head">
+        <div>
+          <h2>노트 · 파일</h2>
+          <div class="sub" id="notes-sub">자유롭게 쓰고, 파일을 붙입니다</div>
+        </div>
+        <button class="btn primary small" type="button" data-action="new-post">+ 글</button>
+      </div>
+
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="notes-search" placeholder="제목 · 본문 · 파일명 검색" autocomplete="off" aria-label="노트 검색" />
+      </label>
+
+      <div class="list" id="post-list"></div>
+    </section>
+
+    <!-- ── 테트리스 · AI ─────────────────────────────── -->
+    <section class="view" data-view="game" aria-label="테트리스와 AI 자동화">
+      <div class="section-head">
+        <div>
+          <h2>테트리스 · AI 자동화</h2>
+          <div class="sub">높이 · 구멍 · 요철 · 줄 삭제 휴리스틱</div>
+        </div>
+        <span class="chip" id="tetris-status">대기</span>
+      </div>
+
+      <div class="tetris-grid">
+        <div class="tetris-board">
+          <div class="tetris-top">
+            <div class="tetris-stats">
+              <span class="tetris-stat">점수 <b id="tetris-score">0</b></span>
+              <span class="tetris-stat">줄 <b id="tetris-lines">0</b></span>
+              <span class="tetris-stat">레벨 <b id="tetris-level">1</b></span>
+            </div>
+            <div class="tetris-next" title="다음 블록">
+              <canvas id="tetris-next" width="80" height="80" aria-label="다음 블록"></canvas>
+            </div>
+          </div>
+          <canvas id="tetris-canvas" width="300" height="600" aria-label="테트리스 게임 보드"></canvas>
+          <div class="tetris-overlay" id="tetris-overlay" hidden>
+            <div class="t" id="tetris-overlay-title">게임 오버</div>
+            <div class="d">점수 <span id="tetris-final">0</span> · 줄 <span id="tetris-final-lines">0</span></div>
+            <button class="btn primary small" type="button" data-action="tetris-restart">다시 시작</button>
+          </div>
+        </div>
+
+        <div class="tetris-side" style="display:grid; gap:12px; min-width:0">
+          <div class="card">
+            <div class="ai-row" style="margin-bottom:8px">
+              <div>
+                <div class="label">조작</div>
+                <div style="font-size:11.5px;color:var(--muted)">PC 방향키 · 스페이스 / 모바일 아래 버튼</div>
+              </div>
+              <button class="btn small ghost" type="button" data-action="tetris-pause" id="tetris-pause">일시정지</button>
+            </div>
+            <div class="pad">
+              <button class="btn" type="button" data-action="tetris-left" aria-label="왼쪽으로 이동">←</button>
+              <button class="btn" type="button" data-action="tetris-rotate" aria-label="회전">⟳</button>
+              <button class="btn" type="button" data-action="tetris-right" aria-label="오른쪽으로 이동">→</button>
+              <button class="btn" type="button" data-action="tetris-down" aria-label="한 칸 내리기">↓</button>
+              <button class="btn" type="button" data-action="tetris-drop" aria-label="즉시 내리기">⤓</button>
+              <button class="btn primary" type="button" data-action="tetris-start" id="tetris-start">시작</button>
+              <button class="btn wide" type="button" data-action="tetris-ai" id="tetris-ai-btn">AI 자동 플레이</button>
+            </div>
+          </div>
+
+          <div class="card ai-box">
+            <div class="ai-row">
+              <div>
+                <div class="label">AI 자동화</div>
+                <div style="font-size:11.5px;color:var(--muted)" id="tetris-ai-status">꺼짐 · 대기 중</div>
+              </div>
+              <span class="chip" id="tetris-ai-chip">OFF</span>
+            </div>
+            <label style="display:grid;gap:4px">
+              <span class="label">속도 <span id="tetris-speed-label">220ms</span></span>
+              <input class="range" type="range" id="tetris-speed" min="60" max="600" step="20" value="220" aria-label="AI 조작 속도" />
+            </label>
+            <div class="ai-log" id="tetris-ai-log" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="ai-row" style="margin-bottom:6px">
+              <div><div class="label">방 · 랭킹</div><div style="font-size:11.5px;color:var(--muted)" id="tetris-room-label">연습 모드</div></div>
+              <div class="actions">
+                <button class="btn small ghost" type="button" data-action="tetris-new-room">방 만들기</button>
+                <button class="btn small" type="button" data-action="tetris-join">입장</button>
+              </div>
+            </div>
+            <select id="tetris-rooms" class="input" style="max-width:none;margin-bottom:8px" aria-label="테트리스 방 선택"></select>
+            <div class="rank" id="tetris-rank"></div>
+            <div style="margin-top:8px;font-size:11px;color:var(--faint);font-family:var(--mono)" id="tetris-upstream">외부 서버 미설정</div>
+          </div>
+
+          <div class="card">
+            <div class="ai-row">
+              <div>
+                <div class="label">GKD 게임 자동화 프리셋</div>
+                <div style="font-size:11.5px;color:var(--muted)">접근성 규칙으로 AI 버튼을 누르는 프리셋</div>
+              </div>
+              <button class="btn small" type="button" data-action="tetris-preset" id="tetris-preset-btn">프리셋</button>
+            </div>
+            <div style="margin-top:8px"><span class="chip" id="tetris-preset-chip">없음</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="주요 화면">
+    <button class="tab is-active" type="button" data-view-btn="ops" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="m6.6 7.3 3.6 3M17.4 7.3l-3.6 3M6.6 16.7l3.6-3M17.4 16.7l-3.6-3"/></svg>
+      <span>운영</span>
+      <span class="dot" id="dot-ops" hidden>0</span>
+    </button>
+    <button class="tab" type="button" data-view-btn="gkd" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 4.5v9l2.4-2.1 1.8 4.2 2.2-.9-1.8-4.2 3.2-.4-7.8-5.6Z"/><path d="M4 19.5h16"/></svg>
+      <span>자동화</span>
+      <span class="dot" id="dot-gkd" hidden>0</span>
+    </button>
+    <button class="tab" type="button" data-view-btn="proxy" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3.2 5 6v5.4c0 4.3 2.9 7.9 7 9.4 4.1-1.5 7-5.1 7-9.4V6l-7-2.8Z"/><path d="M9.3 12.2l2 2 3.6-4"/></svg>
+      <span>프록시</span>
+      <span class="dot" id="dot-proxy" hidden>0</span>
+    </button>
+    <button class="tab" type="button" data-view-btn="runtime" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.5" width="17.6" height="15" rx="2.4"/><path d="m7 9.5 2.6 2.6L7 14.7M12.6 15h4.2"/></svg>
+      <span>런타임</span>
+      <span class="dot" id="dot-runtime" hidden>0</span>
+    </button>
+    <button class="tab" type="button" data-view-btn="notes" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h4.5M9 12h7M9 15.5h5"/></svg>
+      <span>노트</span>
+      <span class="dot" id="dot-notes" hidden>0</span>
+    </button>
+    <button class="tab" type="button" data-view-btn="game" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.9 4.9l-.8 3.4A2.6 2.6 0 0 1 15.7 17l-1.2-1.4h-5L8.3 17a2.6 2.6 0 0 1-4.4-.7l-.8-3.4A4 4 0 0 1 7 8Z"/><path d="M8.5 11v2.4M7.3 12.2h2.4M15.5 11.4h.01M17 13h.01"/></svg>
+      <span>게임</span>
+      <span class="dot" id="dot-game" hidden>AI</span>
+    </button>
+  </nav>
+</div>
+
+<div id="sheet-root"></div>
+<div class="toast-root" id="toast-root" aria-live="polite"></div>
+
+<script>
+/* PAGE_SCRIPT */
+</script>
+</body>
+</html>

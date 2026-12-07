@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 로컬 데이터 (SQLite · 업로드)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+uploads/
+data/
+
+# 테스트·검증 산출물
+screenshots/
+.ui-check-*
+tmp/
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

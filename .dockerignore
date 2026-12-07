@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+platform.db*
+uploads/
+screenshots/
+tests/
+.git/
+docker-compose.yml
